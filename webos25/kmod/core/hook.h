@@ -43,6 +43,7 @@ enum earc_action {
     /* Need no lease. Only for a target that defines EARC_TARGET_HDMI (its hdmi.h): */
     EARC_HDMI_INFO,      /* sp + a holds the receiver's audio info for port x[reg]; value 1: LG's service polls */
     EARC_HDMI_FORMAT,    /* x[reg] is the eARC transmitter's format, 0 PCM or 1 compressed */
+    EARC_HDMI_LOG,       /* x2 is a line the audio DSP logged by itself, w0 its core (3: the output's) */
     EARC_HDMI_HOLD,      /* the receiver's format detectors were just read (hold.h); value 1: in its interrupt */
 };
 
@@ -61,6 +62,7 @@ enum earc_action {
 #define MAIN_CONNECT(x, to) .action = EARC_MAIN_CONNECT, .a = x, .jump = to
 #define HDMI_INFO(r, x, poll) .action = EARC_HDMI_INFO, .reg = r, .a = x, .value = poll
 #define HDMI_FORMAT(r) .action = EARC_HDMI_FORMAT, .reg = r
+#define HDMI_LOG() .action = EARC_HDMI_LOG
 #define HDMI_HOLD(interrupt) .action = EARC_HDMI_HOLD, .value = interrupt
 #define CONNECT_LEASED(r, v, x, to) .action = EARC_CONNECT_LEASED, .reg = r, .value = v, .a = x, .jump = to
 
