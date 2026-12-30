@@ -669,6 +669,20 @@ three sites of its own. An unknown build refuses `hdmi` (`ENODEV`) and keeps the
 Read-only: `hdmi_route` (0 none, 1 DTS-HD, 2 DTS), `hdmi_commands` (DSP commands sent),
 `hdmi_restarts`. `overrides` counts the changed words and formats.
 
+### False format changes (only on this branch, `c1-daily`)
+
+LG's HDMI receiver takes any `F872 4E1F` in the samples for the start of an IEC 61937 burst. LG's driver
+believes one such reading, mutes and qualifies the input again for 0.75 s: a dropout in DTS, Dolby or PCM.
+`target/legacy-audio/hold.h` passes a new format on only once it has lasted `hdmi_hold_ms`, on the input
+`hdmi` names; real starts and stops change the channel status and pass at once.
+
+| Parameter | |
+|---|---|
+| `hdmi_hold_ms` | 150; 0 turns it off |
+| `hdmi_holds`, `hdmi_pcm_holds` | read-only: changes held, and those held in PCM |
+| `hdmi_hold_passed` | read-only: changes that lasted longer and were passed on |
+| `hold`, `hold_ignored` | 1 leaves LG's PCM eARC word out, for a script that sets the word early at a Dolby start (not in this repository); 0 is the default. The second counts the words left out |
+
 A source sends DTS only if the input's EDID lists it, and on webOS 6 LG leaves the receiver's DTS
 formats out of that list. `libedidhdmi.so` (`../restore/src/edidhdmi.c`), preloaded into `eim`, adds
 them for the input that `hdmi` names, and only to the list LG copies from an eARC receiver on Pass

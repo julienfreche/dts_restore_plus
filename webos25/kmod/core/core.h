@@ -269,7 +269,7 @@ static int earc_break(struct target_pt_regs *regs, unsigned int syndrome)
         resume = earc_hook_wanted(hook, regs, leased) ? earc_hook_apply(hook, regs, leased) : 0;
 #ifdef EARC_TARGET_HDMI
         if (__atomic_load_n(&earc_enabled, __ATOMIC_RELAXED))
-            hdmi_apply(hook, regs, leased);
+            resume = hdmi_apply(hook, regs, leased, resume);
 #endif
 #ifdef EARC_TARGET_QUIET
         if (!leased && hook->action == EARC_ES_RATE)
@@ -508,10 +508,16 @@ EARC_PARAM_TABLE = {
 #ifdef EARC_TARGET_HDMI
     {"hdmi", &__this_module, &earc_hdmi_operations, 0644, -1, 0, &earc_hdmi},
     EARC_PARAM_UINT("hdmi_commands", 0444, earc_hdmi_commands),
+    EARC_PARAM_UINT("hdmi_hold_ms", 0644, hdmi_hold_ms),
+    EARC_PARAM_UINT("hdmi_hold_passed", 0444, hdmi_hold_passed),
+    EARC_PARAM_UINT("hdmi_holds", 0444, hdmi_holds),
+    EARC_PARAM_UINT("hdmi_pcm_holds", 0444, hdmi_pcm_holds),
     EARC_PARAM_UINT("hdmi_restarts", 0444, earc_hdmi_restarts),
     EARC_PARAM_UINT("hdmi_route", 0444, earc_hdmi_route),
 #endif
     EARC_PARAM_UINT("hits", 0444, earc_hits),
+    EARC_PARAM_UINT("hold", 0644, hdmi_word_hold),
+    EARC_PARAM_UINT("hold_ignored", 0444, hdmi_word_ignored),
     EARC_PARAM_UINT("lease", 0444, app_route),
 #ifdef EARC_TARGET_QUIET
     EARC_PARAM_UINT("main_connects", 0444, earc_main_connects),

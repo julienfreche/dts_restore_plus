@@ -39,7 +39,7 @@ for capture in "$@"; do
         aarch64-linux-gnu-objcopy -O binary harness.elf harness.bin
     '
     node "$here/make-image.cjs" "$capture" "$work"
-    for cpus in 1 4; do
+    for cpus in ${CPUS:-1 4}; do
         log="$work/real-${cpus}cpu.log"
         result=0
         gtimeout --signal=TERM --kill-after=3 60 qemu-system-aarch64 \
